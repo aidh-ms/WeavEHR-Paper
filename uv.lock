@@ -1602,7 +1602,7 @@ wheels = [
 
 [[package]]
 name = "weavehr"
-version = "0.1.2"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "meds" },
@@ -1611,9 +1611,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/80/ff/51d116e619d243f92bbf29259cabf45dce3746dffed782bb091af2c64eb9/weavehr-0.1.2.tar.gz", hash = "sha256:d5f2153647f10d1781e69f9068cd92e86b3cabf840f80b07f64a2fd7de703069", size = 149083, upload-time = "2026-11-06T22:10:37.405Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7c/cd/64559900000ca2f0cd6a931a2bc1ea0423c8f8f1067377a47cad8445cb50/weavehr-0.2.0.tar.gz", hash = "sha256:a55bfdc65692e686bc542d3f980e2367df89a570947c378f7dc7b5fd23d9cfc3", size = 223577, upload-time = "2026-11-23T07:42:28.173Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/3c/b38cf645afc94c72effb8f23955d7ad10d9da0d49a80516eea8f52c28072/weavehr-0.1.2-py3-none-any.whl", hash = "sha256:0a43a1b1505b84d991e8c24acb2462d6e28ffc2c09daf09a61f325049b0157de", size = 470942, upload-time = "2026-11-06T22:10:35.955Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/f7/f41a4b308f9090e4b1dbe17684b7f7ebefa9ec976effd4133d066ca7724e/weavehr-0.2.0-py3-none-any.whl", hash = "sha256:a1976766123136b5ccb7bef3f63a9dd9324fddc4a51d58b16ddfd472ac0005cb", size = 658553, upload-time = "2026-11-23T07:42:26.978Z" },
 ]
 
 [[package]]
