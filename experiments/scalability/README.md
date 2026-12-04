@@ -30,6 +30,7 @@ common/measure.sh            # container entrypoint (wall time + cgroup memory)
 common/common_concepts.csv   # common concept set (ricu <-> WeavEHR names)
 common/weavehr-requirements.txt              # pinned weavehr + dependencies (from uv.lock)
 common_concepts/{weavehr,ricu}/              # setting 1: common concept set
+common_concepts/weavehr/configs/             # custom WeavEHR concept (in_hospital_mortality)
 full_catalogue/{weavehr,ricu,reprodicu}/     # setting 2: full native catalogue
 full_catalogue/reprodicu/requirements.{in,txt}  # pinned reprodICU + dependencies
 ```
@@ -102,7 +103,17 @@ table per concept and source: stay ID, time since ICU admission in hours, value.
 
 `common/common_concepts.csv` lists the 76 concepts that both ricu (0.6.3) and
 WeavEHR map for MIMIC-IV and eICU-CRD. All of them are directly mapped (non-recursive)
-concepts. Excluded:
+concepts.
+
+WeavEHR (0.3.0) has no bundled counterpart of ricu's `death`, so
+`in_hospital_mortality` is defined as a custom concept in
+`common_concepts/weavehr/configs/` and loaded with `load_configs()` together
+with the bundled ones. Each dataset version directory there extends its bundled
+namesake and only adds the mapping: one value per hospital discharge, 1 if
+`hospital_expire_flag == 1` (MIMIC-IV) or `hospitaldischargestatus == "Expired"`
+(eICU-CRD), else 0. The full native catalogue uses only the bundled concepts.
+
+Excluded:
 
 - ricu recursive concepts (e.g. `sofa*`, `sep3`, `pafi`, `vent_ind`) and
   WeavEHR derived concepts (e.g. `sofa*`, `aki*`).
