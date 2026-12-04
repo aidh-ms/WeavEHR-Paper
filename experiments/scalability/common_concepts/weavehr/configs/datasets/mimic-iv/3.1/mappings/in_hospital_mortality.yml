@@ -1,0 +1,9 @@
+# As ricu's `death`: hospital_expire_flag == 1.
+type: simple
+mappings:
+  - pattern:
+      table: admissions
+      event: HOSPITAL_DISCHARGE
+      code: ^HOSPITAL_DISCHARGE
+    columns:
+      numeric_value: replace(col(hospital_expire_flag) == 1, 1, 0)

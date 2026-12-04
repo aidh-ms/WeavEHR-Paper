@@ -1,0 +1,3 @@
+# Keep the bundled mimic-iv-demo 2.2 configs and add the mappings in this directory.
+dataset: mimic-iv-demo
+version: "2.2"

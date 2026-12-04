@@ -10,6 +10,10 @@ attrs==26.1.0 \
     # via
     #   jsonschema
     #   referencing
+filelock==4.3.1 \
+    --hash=sha256:4c5ee627c401f1863ac6a0de9a14a28d3bb5f8c730b45e2fd6e5dbc79cf34b9e \
+    --hash=sha256:79e43df8e9fe509cd83a3899a7c186c8077cbbe4d200a1ed3705c2f3bb6bc487
+    # via weavehr
 flexible-schema==0.1.1 \
     --hash=sha256:6ab3a35ce4e518897f142c82470933ea7bfb6a9abc0220e58638b67b16c51f67 \
     --hash=sha256:adc8d051c66cab960fc3a9440b44a54eda5d62fe1e59818737adc663fb1d75f5
@@ -28,20 +32,20 @@ meds==0.4.1 \
     --hash=sha256:3a83e2410d720da10d133fd6920180a249e063565edbe41f78ac1c5e75c42b6b \
     --hash=sha256:b6c77f84e32ad49e6065140992396064a8a7bbb1e68440448e53c7e66f3f8f2c
     # via weavehr
-polars==1.44.2 \
-    --hash=sha256:1bb331f17a40d9d931101533dcd33637b66edc61eb377b07020dac16a0f0377b \
-    --hash=sha256:86c8e26b6c2de8c8d344bb910b74dfc47b118ac3fe0f19b44909467990a0b281
+polars==2.2.0 \
+    --hash=sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f \
+    --hash=sha256:fce26202b9b6c3b6f4139dccef29ed46303d9461d30d9dab9965cc552e44c8b1
     # via weavehr
-polars-runtime-32==1.44.2 \
-    --hash=sha256:10c0c695a418407617b5159db7d9a21074a733e4c6d61275b6762f25cb31ca99 \
-    --hash=sha256:1fd536720668ba203a16a20b08cd6b23057e407a0279cf36b2f35f879d6e3208 \
-    --hash=sha256:8598e7a20efba70bb74978c7df7af7c606ff4d79b9b48fdd808250b189bc9a13 \
-    --hash=sha256:a1bafb441e99199a62c63bf1bbdc0ea09ee9776dbac2bf31452b5000fb1df2f7 \
-    --hash=sha256:b84842f7d621aaca7a52e165e19a24f89db45f8aa13744941430218419a14a67 \
-    --hash=sha256:bbf9b45040291dc1c6c588c837019c33557bde25ec536562a9cca9e1f6dfcc45 \
-    --hash=sha256:c4a09fb14aad711526346efc0cb2015c2fd0555ce4118b6524e5debbaea65ff5 \
-    --hash=sha256:d51040d3ab40157f6db3c62be59cab5b80fb3c8d158924769c4982a1c8eef730 \
-    --hash=sha256:e0fd43720c8222ae39919c8ff891636d53b352706087120e62f83544dd3ff782
+polars-runtime-32==2.2.0 \
+    --hash=sha256:28755e0890786cfa762141a8a927ac332bd236f599950012b414a7e1c35692b9 \
+    --hash=sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf \
+    --hash=sha256:42252974155821799b161cb9e5166f1764375343cff3d5fbe2212643d0debb8a \
+    --hash=sha256:4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9 \
+    --hash=sha256:4f8ec9b7d419ffbba06226aa127444a8a2e9c9c9aeb6a5fb6d1a00c4f19744fe \
+    --hash=sha256:cdc981fc9b4b046b5abf1fd79b5f09e41ecdcdf3017d394fedcc77c7567e2e41 \
+    --hash=sha256:d4a718a61f58fe852c7770c7a706966d1830518dcb57aac9527eb7fa33924684 \
+    --hash=sha256:ea23b6151a3b87e575f5ede4cddbc2068d5a08ad371fbe3025ea9445389c8d74 \
+    --hash=sha256:f5ab0b343284506a11b01b77b70324772f65547e48043f272bb93aba83911559
     # via polars
 pyarrow==25.0.1 \
     --hash=sha256:0b726ad7e7b669be982b0c71c07fe4b037d654354130da79a7902a669e93a66b \
@@ -161,10 +165,6 @@ rpds-py==0.30.0 \
     # via
     #   jsonschema
     #   referencing
-types-pyyaml==6.0.12.20260906 \
-    --hash=sha256:bca893ff0d51df5c9053137d5d0e6ccd36e939a196356f1d5c16372422f5137b \
-    --hash=sha256:f59c1cc05010b833d2d72287bbaa72610106b28d42d89a907313117faba85212
-    # via weavehr
 typing-extensions==4.15.0 \
     --hash=sha256:0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466 \
     --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548
@@ -178,7 +178,7 @@ typing-inspection==0.4.4 \
     --hash=sha256:547274fa6b0a561ccf549cc9524b999a578e737d015d8709d021f9d0d13bea47 \
     --hash=sha256:65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147
     # via pydantic
-weavehr==0.0.1 \
-    --hash=sha256:1b8b96668def0e2415583458074c76d2bcf48d33203b21d59364cba1cf3a1089 \
-    --hash=sha256:558e0c0bef12cb1f28ea4638c772f5238df32d2d2a7a3beaadc450d8b271a452
+weavehr==0.3.0 \
+    --hash=sha256:6facdd0d23bf2eebf733ce1768e9f26837e943f4a2c8e34e3c73c8f694158464 \
+    --hash=sha256:7eb03cdf25a9f70feddfc1beb55b3e45cfb1cbeadd10e893b9a94d05aa880332
     # via weavehr-paper

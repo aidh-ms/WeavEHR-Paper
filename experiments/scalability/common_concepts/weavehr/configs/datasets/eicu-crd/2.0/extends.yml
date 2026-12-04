@@ -1,0 +1,3 @@
+# Keep the bundled eicu-crd 2.0 configs and add the mappings in this directory.
+dataset: eicu-crd
+version: "2.0"

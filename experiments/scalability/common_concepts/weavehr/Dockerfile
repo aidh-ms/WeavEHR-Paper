@@ -12,6 +12,7 @@ ENV PYTHONUNBUFFERED=1 \
     POLARS_TEMP_DIR=/output/tmp
 
 COPY common/measure.sh common/common_concepts.csv /bench/
+COPY common_concepts/weavehr/configs /bench/configs
 COPY common_concepts/weavehr/run.py /bench/run.py
 
 ENTRYPOINT ["/bench/measure.sh"]

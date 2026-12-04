@@ -1,0 +1,9 @@
+# Not bundled with WeavEHR 0.3.0. Added here for the common concept set as the
+# counterpart of ricu's `death`: one row per hospital discharge, 1 if the
+# patient died in hospital, else 0.
+name: in_hospital_mortality
+version: 1.0.0
+unit: boolean
+extension_columns:
+  dataset: col("dataset")
+  table: col("table")

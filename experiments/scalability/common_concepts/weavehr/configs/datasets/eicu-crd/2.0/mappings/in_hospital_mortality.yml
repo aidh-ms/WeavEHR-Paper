@@ -1,0 +1,10 @@
+# As ricu's `death`: hospitaldischargestatus == "Expired".
+type: simple
+mappings:
+  - pattern:
+      table: patient
+      event: HOSPITAL_DISCHARGE
+      code: ^HOSPITAL_DISCHARGE
+    columns:
+      numeric_value: replace(col(text_value) == "Expired", 1, 0)
+      text_value: col(text_value)

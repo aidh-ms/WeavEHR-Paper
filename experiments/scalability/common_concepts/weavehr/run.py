@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import yaml
-from weavehr import ConceptStep, ExtractionStep, WeavEHRProject, concept_config_registry
+from weavehr import ConceptStep, ExtractionStep, WeavEHRProject, concept_config_registry, load_configs
 
 OUT = Path("/output")
 DEMO = os.environ.get("DEMO") == "1"
@@ -46,13 +46,43 @@ def write_config(name: str, config: dict) -> Path:
     return path
 
 
-# Keep only the common concepts in the registry.
+def restrict_registry(names: set[str]) -> set[str]:
+    """Keep only the named concepts and the concepts they depend on.
+
+    Derived concepts read other concepts as inputs (e.g. norepinephrine_rate
+    reads vasopressor_infusion and patient_weight), so those inputs must stay
+    in the registry even if they are not in the common concept list. The walk
+    is transitive and covers the mappings of every dataset.
+
+    Returns the identifiers of the concepts that were added as dependencies.
+    """
+    roots = {i for i, c in concept_config_registry.items() if c.name.lower() in names}
+    assert len(roots) == len(names), "common concept missing from WeavEHR registry"
+
+    needed: set[str] = set()
+    todo = list(roots)
+    while todo:
+        identifier = todo.pop()
+        if identifier in needed:
+            continue
+        concept = concept_config_registry.get(identifier)
+        assert concept is not None, f"dependency {identifier} not found in WeavEHR registry"
+        needed.add(identifier)
+        todo += ConceptStep.concept_dependencies(concept.dataset_concepts)
+
+    for identifier, _ in concept_config_registry.items():
+        if identifier not in needed:
+            concept_config_registry.unregister(identifier)
+    return needed - roots
+
+
+# Load the bundled configs plus the custom in_hospital_mortality concept (see
+# configs/) and keep only the common concepts (plus their inputs) in the registry.
+load_configs(custom_config_path=Path("/bench/configs"))
 with open("/bench/common_concepts.csv") as f:
-    keep = {row["weavehr"].lower() for row in csv.DictReader(f)}
-for identifier, concept in concept_config_registry.items():
-    if concept.name.lower() not in keep:
-        concept_config_registry.unregister(identifier)
-assert len(concept_config_registry) == len(keep), "common concept missing from WeavEHR registry"
+    common = {row["weavehr"].lower() for row in csv.DictReader(f)}
+extra = restrict_registry(common)
+print(f"[registry] {len(common)} common concepts + dependencies: {sorted(extra)}", flush=True)
 
 extraction = write_config(
     "extraction",
