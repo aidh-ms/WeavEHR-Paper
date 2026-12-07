@@ -1,0 +1,41 @@
+path: hosp/omr.csv.gz
+
+columns:
+  # subject_id and extentions
+  - name: subject_id
+    type: int64
+  # db fields - times
+  - name: chartdate
+    type: datetime
+    params:
+      format: "%Y-%m-%d"
+  # db fields - values
+  - name: seq_num
+    type: int64
+  - name: result_name
+    type: string
+  - name: result_value
+    type: string
+
+# chartdate has no time of day. The record has been made by the end of that
+# day, and placing it at midnight would put it before same-day events that
+# preceded it. Same convention as hcpcsevents and the date of death (patients);
+# procedures_icd starts from it too but caps the time at the admission's
+# discharge. Table-level post_join_callbacks also apply without a join.
+post_join_callbacks:
+  - set_time(chartdate, 23, 59, 59, output=chartdate_24)
+
+event_defaults:
+  subject_id: col(subject_id)
+
+events:
+  - name: OMR
+    columns:
+      time: col(chartdate_24)
+      code:
+        - col(result_name)
+      text_value: col(result_value)
+      extension:
+        # The record carries only its date, so it is available when it happened.
+        available_time: col(chartdate_24)
+        seq_num: col(seq_num)

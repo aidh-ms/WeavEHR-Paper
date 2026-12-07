@@ -35,6 +35,60 @@ DYNAMIC_VARS: tuple[str, ...] = (
     "temp", "tnt", "urine", "wbc",
 )  # fmt: skip
 
+# Native concept names emitted by the WeavEHR-based YAIB backend.
+# Names identify comparison pairs, not clinical equivalence.
+NATIVE_CONCEPT_NAMES: dict[str, str] = {
+    "alb": "albumin",
+    "alp": "alkaline_phosphatase",
+    "alt": "alanine_aminotransferase",
+    "ast": "aspartate_aminotransferase",
+    "be": "base_excess",
+    "bicar": "bicarbonate",
+    "bili": "total_bilirubin",
+    "bili_dir": "bilirubin_direct",
+    "bnd": "band_form_neutrophils",
+    "bun": "blood_urea_nitrogen",
+    "ca": "calcium",
+    "cai": "calcium_ionized",
+    "ck": "creatine_kinase",
+    "ckmb": "creatine_kinase_MB",
+    "cl": "chloride",
+    "crea": "creatinine",
+    "crp": "C_reactive_protein",
+    "dbp": "diastolic_blood_pressure",
+    "fgn": "fibrinogen",
+    "fio2": "fraction_of_inspired_oxygen",
+    "glu": "glucose",
+    "hgb": "hemoglobin",
+    "hr": "heart_rate",
+    "inr_pt": "prothrombin_time_international_normalized_ratio",
+    "k": "potassium",
+    "lact": "lactate",
+    "lymph": "lymphocytes",
+    "map": "mean_arterial_pressure",
+    "mch": "mean_corpuscular_hemoglobin",
+    "mchc": "mean_corpuscular_hemoglobin_concentration",
+    "mcv": "mean_corpuscular_volume",
+    "methb": "methemoglobin",
+    "mg": "magnesium",
+    "na": "sodium",
+    "neut": "neutrophils",
+    "o2sat": "oxygen_saturation",
+    "pco2": "CO2_partial_pressure",
+    "ph": "pH_of_blood",
+    "phos": "phosphate",
+    "plt": "platelet_count",
+    "po2": "O2_partial_pressure",
+    "ptt": "partial_thromboplastin_time",
+    "resp": "respiratory_rate",
+    "sbp": "systolic_blood_pressure",
+    "temp": "temperature",
+    "tnt": "troponin_t",
+    "urine": "urine_output",
+    "wbc": "white_blood_cell_count",
+}
+
+
 # dataset -> (`--src` of the ricu route, `--src` of the WeavEHR route of YAIB-cohorts)
 DATASETS: dict[str, tuple[str, str]] = {
     "eicu-crd": ("eicu", "eicu-crd"),
@@ -94,16 +148,33 @@ class FidelityInputError(ValueError):
     """An input that cannot be compared as it is."""
 
 
-def _check_columns(path: Path) -> None:
+def _check_columns(path: Path) -> dict[str, str]:
+    """Validate the schema and resolve canonical concept names to input columns."""
     if not path.is_file():
         raise FidelityInputError(f"{path}: file not found")
+
     columns = pl.scan_parquet(path).collect_schema().names()
-    missing = [c for c in (*KEYS, *DYNAMIC_VARS) if c not in columns]
+    missing = [key for key in KEYS if key not in columns]
+    resolved = {}
+
+    for concept in DYNAMIC_VARS:
+        aliases = {concept, NATIVE_CONCEPT_NAMES[concept]}
+        present = sorted(aliases.intersection(columns))
+        if not present:
+            missing.append(concept)
+        elif len(present) > 1:
+            raise FidelityInputError(f"{path}: ambiguous columns for {concept}: {present}")
+        else:
+            resolved[concept] = present[0]
+
     if missing:
         raise FidelityInputError(f"{path}: missing required columns {missing}")
-    extra = [c for c in columns if c not in KEYS and c not in DYNAMIC_VARS and not PANDAS_INDEX.fullmatch(c)]
+
+    expected = set(KEYS) | set(resolved.values())
+    extra = [c for c in columns if c not in expected and not PANDAS_INDEX.fullmatch(c)]
     if extra:
         raise FidelityInputError(f"{path}: unexpected columns {extra}; expected stay_id, time and the 48 variables")
+    return resolved
 
 
 def _integral(s: pl.Series, path: Path, what: str) -> pl.Series:
@@ -245,8 +316,12 @@ def compare_dataset(dataset: str, ricu_path: Path, weavehr_path: Path) -> tuple[
         return s.len() - s.null_count()
 
     rows, ricu_outside, weavehr_outside = [], 0, 0
+    ricu_columns = _check_columns(ricu_path)
+    weavehr_columns = _check_columns(weavehr_path)
+
     for concept in DYNAMIC_VARS:
-        r_all, w_all = read_values(ricu_path, concept), read_values(weavehr_path, concept)
+        r_all = read_values(ricu_path, ricu_columns[concept])
+        w_all = read_values(weavehr_path, weavehr_columns[concept])
         r, w = r_all.gather(common["ricu_row"]), w_all.gather(common["weavehr_row"])
         ricu_outside += n_values(r_all) - n_values(r)  # values in buckets outside the comparison universe
         weavehr_outside += n_values(w_all) - n_values(w)
@@ -296,6 +371,7 @@ def _input_record(path: Path) -> dict[str, object]:
         "sha256": _sha256(path),
         "stay_id_type": str(schema["stay_id"]),
         "time_type": str(schema["time"]),
+        "concept_columns": _check_columns(path),
     }
 
 

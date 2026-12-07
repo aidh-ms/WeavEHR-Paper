@@ -31,6 +31,39 @@ with this repository.
 
 ---
 
+## Compatibility with native WeavEHR concept names
+
+The comparison supports both the historical YAIB variable names
+(e.g. `hr`, `crea`, `alb`) and the native WeavEHR concept names
+(e.g. `heart_rate`, `creatinine`, `albumin`) emitted by the newer
+Python backend of YAIB-cohorts.
+
+An explicit mapping resolves all 48 dynamic variables to their
+input columns. Historical names remain the canonical identifiers
+in the aggregate reports for backward compatibility.
+
+Mixed naming conventions are accepted if each concept resolves
+to exactly one column. Missing concepts, ambiguous aliases and
+unexpected columns are rejected.
+
+The resolved input column names are recorded in `provenance.json`
+under `concept_columns` for each input file.
+
+Name resolution does not modify input files, numerical values,
+missingness, time alignment, comparison populations or metrics.
+It identifies comparison pairs and does not imply clinical
+equivalence between their definitions.
+
+In particular, native `oxygen_saturation` may differ from
+ricu's `o2sat` in source coverage. Such differences remain
+part of the fidelity evaluation.
+
+Synthetic regression tests verify that identical input values
+produce identical metrics and coverage under both naming
+conventions.
+
+---
+
 ## Historical dynamic-concept experiment
 
 The following procedure documents an earlier experiment.

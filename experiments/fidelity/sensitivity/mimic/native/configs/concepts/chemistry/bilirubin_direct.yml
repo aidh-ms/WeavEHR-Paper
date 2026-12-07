@@ -1,0 +1,10 @@
+name: bilirubin_direct
+version: 1.0.0
+unit: mg/dL
+# Bounds based on ricu's concept dictionary.
+limits:
+  min: 0
+  max: 50
+extension_columns:
+  dataset: col("dataset")
+  table: col("table")

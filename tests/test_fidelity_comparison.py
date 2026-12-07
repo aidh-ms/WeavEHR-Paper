@@ -269,3 +269,60 @@ def test_missing_input_file_and_cli(tmp_path, capsys):
     write(tmp_path / "weavehr", "eicu-crd", dyn({1: 2}))
     cf.main([*args, "--output-dir", str(tmp_path / "out"), "--datasets", "eicu-crd"])
     assert (tmp_path / "out" / "fidelity_metrics.csv").is_file() and "stays_common" in capsys.readouterr().out
+
+
+def test_native_concept_names_are_complete():
+    mapping = cf.NATIVE_CONCEPT_NAMES
+    assert set(mapping) == set(DYNAMIC_VARS)
+    assert len(set(mapping.values())) == 48
+    assert not set(mapping.values()).intersection(cf.KEYS)
+
+
+def test_native_names_produce_identical_metrics(tmp_path):
+    values_r = {c: {(1, 0): float(i + 1), (1, 1): float(i + 2)} for i, c in enumerate(DYNAMIC_VARS)}
+    values_w = {c: {(1, 0): float(i + 1), (1, 2): float(i + 3)} for i, c in enumerate(DYNAMIC_VARS)}
+
+    ricu = dyn({1: 2}, values_r)
+    legacy = dyn({1: 2}, values_w)
+    native = legacy.rename(cf.NATIVE_CONCEPT_NAMES)
+
+    legacy_metrics, legacy_coverage = compare(tmp_path / "legacy", ricu, legacy)
+    native_metrics, native_coverage = compare(tmp_path / "native", ricu, native)
+
+    assert native_metrics.equals(legacy_metrics)
+    assert native_coverage.equals(legacy_coverage)
+
+
+def test_native_concept_names_with_reordered_columns(tmp_path):
+    native = dyn({1: 2}).rename(cf.NATIVE_CONCEPT_NAMES)
+    native = native.select(list(reversed(native.columns)))
+
+    metrics, _ = compare(tmp_path, dyn({1: 2}), native)
+    assert metrics["concept"].to_list() == list(DYNAMIC_VARS)
+
+
+def test_mixed_concept_names(tmp_path):
+    mixed = dyn({1: 2}).rename({"hr": "heart_rate"})
+    metrics, _ = compare(tmp_path, dyn({1: 2}), mixed)
+    assert metrics.height == 48
+
+
+def test_rejects_ambiguous_concept_names(tmp_path):
+    ambiguous = dyn({1: 2}).with_columns(pl.col("hr").alias("heart_rate"))
+    bad_input(tmp_path, ambiguous, "ambiguous columns for hr")
+
+
+def test_rejects_missing_native_concept(tmp_path):
+    native = dyn({1: 2}).rename(cf.NATIVE_CONCEPT_NAMES)
+    bad_input(tmp_path, native.drop("urine_output"), "missing required columns")
+
+
+def test_provenance_records_actual_concept_names(tmp_path):
+    native = dyn({1: 2}).rename(cf.NATIVE_CONCEPT_NAMES)
+    compare(tmp_path, dyn({1: 2}), native)
+
+    record = json.loads((tmp_path / "out" / "provenance.json").read_text())
+    inputs = record["inputs"]["eicu-crd"]
+
+    assert inputs["ricu"]["concept_columns"]["hr"] == "hr"
+    assert inputs["weavehr"]["concept_columns"] == cf.NATIVE_CONCEPT_NAMES
