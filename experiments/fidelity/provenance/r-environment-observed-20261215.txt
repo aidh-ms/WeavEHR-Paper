@@ -1,0 +1,12 @@
+R version 4.3.3 (2024-02-29) 
+ricu 0.6.3 
+data.table 1.18.4 
+arrow 24.0.0 
+yaml 2.3.12 
+rlang 1.2.0 
+argparser 0.7.3 
+assertthat 0.2.1 
+vctrs 0.7.3 
+glue 1.8.1 
+RemoteType standard 
+RemoteRef ricu 

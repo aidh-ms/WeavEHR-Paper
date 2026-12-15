@@ -1,97 +1,160 @@
-#!/usr/bin/env python3
-"""Report concept fidelity from aggregated metrics only. Never reads clinical data."""
+"""Generate concept reports and paper summaries from aggregate fidelity metrics."""
 
 import argparse
 import csv
 import math
 from pathlib import Path
 
-REQUIRED = (
-    "dataset",
-    "concept",
-    "buckets_both_value",
-    "buckets_different",
-    "presence_disagreement_pct",
-    "mrd_pct",
-)
+
+DATASETS = {
+    "eicu-crd": "eICU-CRD",
+    "mimic-iv": "MIMIC-IV",
+    "hirid": "HiRID",
+    "aumc": "AUMCdb",
+    "eicu-demo": "eICU Demo",
+}
 
 
-def percent(value: str) -> float:
-    try:
-        v = float(value)
-    except (TypeError, ValueError):
-        return math.nan
-    return v if math.isfinite(v) else math.nan
+def percent(numerator, denominator):
+    return 100 * numerator / denominator if denominator else math.nan
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Fidelity threshold report from aggregated CSV only")
-    parser.add_argument("--metrics", type=Path, required=True, help="Existing fidelity_metrics.csv")
-    parser.add_argument("--output", type=Path, required=True, help="Output aggregate report CSV")
-    parser.add_argument("--threshold", type=float, default=1.0, help="Review threshold in percent (default: 1.0)")
+def numeric(value):
+    return float(value) if value else math.nan
+
+
+def below(value, threshold):
+    return math.isfinite(value) and value < threshold
+
+
+def concordance_status(presence, mrd, threshold=1.0):
+    values = (presence, mrd)
+
+    if any(math.isfinite(v) and v >= threshold for v in values):
+        return "REVIEW"
+
+    if not all(math.isfinite(v) for v in values):
+        return "UNDEFINED"
+
+    return "PASS"
+
+
+def write_csv(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def generate_report(metrics_paths, output, threshold=1.0):
+    """Generate concept-level reports and dataset-level paper summaries."""
+    rows = []
+
+    for path in metrics_paths:
+        with Path(path).open(newline="", encoding="utf-8") as stream:
+            rows.extend(csv.DictReader(stream))
+
+    if not rows:
+        raise ValueError("No fidelity metrics found")
+
+    keys = [(row["dataset"], row["concept"]) for row in rows]
+
+    if len(keys) != len(set(keys)):
+        raise ValueError("Duplicate dataset/concept entries")
+
+    reports = []
+
+    for row in rows:
+        presence = numeric(row["presence_disagreement_pct"])
+        mrd = numeric(row["mrd_pct"])
+
+        disagreement = percent(
+            int(row["buckets_different"]),
+            int(row["buckets_both_value"]),
+        )
+
+        reports.append({
+            "dataset": row["dataset"],
+            "concept": row["concept"],
+            "value_disagreement_pct": disagreement,
+            "presence_disagreement_pct": presence,
+            "mrd_pct": mrd,
+            "status": concordance_status(presence, mrd, threshold),
+        })
+
+    reports.sort(key=lambda row: (row["dataset"], row["concept"]))
+
+    summaries = []
+
+    for dataset, name in DATASETS.items():
+        selected = [row for row in rows if row["dataset"] == dataset]
+        evaluated = [row for row in reports if row["dataset"] == dataset]
+
+        if not selected:
+            continue
+
+        shared = sum(int(row["buckets_both_value"]) for row in selected)
+        total = sum(int(row["buckets_total"]) for row in selected)
+        something = sum(int(row["buckets_something"]) for row in selected)
+
+        one_sided = sum(
+            int(row["buckets_weavehr_only"]) + int(row["buckets_ricu_only"])
+            for row in selected
+        )
+
+        summaries.append({
+            "Database": name,
+            "Shared buckets": f"{shared:,} ({percent(shared, total):.2f}%)",
+            "Presence dis. (%)": f"{percent(one_sided, something):.2f}",
+            "Presence": sum(
+                below(row["presence_disagreement_pct"], threshold)
+                for row in evaluated
+            ),
+            "MRD": sum(
+                below(row["mrd_pct"], threshold)
+                for row in evaluated
+            ),
+            "Both": sum(row["status"] == "PASS" for row in evaluated),
+        })
+
+    output = Path(output)
+
+    write_csv(output, reports)
+    write_csv(output.parent / "paper-summary.csv", summaries)
+
+    return reports, summaries
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Generate aggregate fidelity reports"
+    )
+    parser.add_argument("--metrics", type=Path, nargs="+", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--threshold", type=float, default=1.0)
     args = parser.parse_args()
+
     if not math.isfinite(args.threshold) or args.threshold <= 0:
         parser.error("--threshold must be positive and finite")
-    with args.metrics.open(newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        missing = set(REQUIRED) - set(reader.fieldnames or ())
-        if missing:
-            parser.error("Missing required aggregate columns: " + ", ".join(sorted(missing)))
-        rows = list(reader)
-    if not rows:
-        parser.error("Input CSV contains no concept rows")
-    output_rows = []
-    seen = set()
-    for row in rows:
-        key = (row["dataset"], row["concept"])
-        if key in seen:
-            parser.error("Duplicate dataset/concept entry: " + repr(key))
-        seen.add(key)
-        try:
-            both = int(row["buckets_both_value"])
-            different = int(row["buckets_different"])
-        except ValueError:
-            parser.error("Invalid integer counts for " + repr(key))
-        if both < 0 or different < 0 or different > both:
-            parser.error("Invalid aggregate count relationship for " + repr(key))
-        disagreement = 100 * different / both if both else math.nan
-        presence = percent(row["presence_disagreement_pct"])
-        mrd = percent(row["mrd_pct"])
-        values = (disagreement, presence, mrd)
-        status = (
-            "REVIEW"
-            if any(math.isfinite(v) and v >= args.threshold for v in values)
-            else "UNDEFINED"
-            if not all(math.isfinite(v) for v in values)
-            else "PASS"
+
+    _, summaries = generate_report(
+        args.metrics,
+        args.output,
+        args.threshold,
+    )
+
+    for row in summaries:
+        print(
+            f"{row['Database']}: "
+            f"Presence={row['Presence']}, "
+            f"MRD={row['MRD']}, "
+            f"Both={row['Both']}"
         )
-        output_rows.append(
-            {
-                "dataset": row["dataset"],
-                "concept": row["concept"],
-                "value_disagreement_pct": disagreement,
-                "presence_disagreement_pct": presence,
-                "mrd_pct": mrd,
-                "status": status,
-            }
-        )
-    output_rows.sort(key=lambda r: (r["dataset"], r["concept"]))
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(output_rows[0]))
-        writer.writeheader()
-        writer.writerows(output_rows)
-    datasets = sorted({row["dataset"] for row in output_rows})
-    for dataset in datasets:
-        selected = [row for row in output_rows if row["dataset"] == dataset]
-        passed = sum(row["status"] == "PASS" for row in selected)
-        flagged = [row for row in selected if row["status"] != "PASS"]
-        print(f"{dataset}: {passed}/{len(selected)} PASS; {len(flagged)} flagged (threshold: {args.threshold:g}%)")
-        for row in flagged:
-            print(
-                f"  {row['concept']}: {row['status']} | value={row['value_disagreement_pct']:.6g}% | presence={row['presence_disagreement_pct']:.6g}% | MRD={row['mrd_pct']:.6g}%"
-            )
-    print(f"Aggregated concept report: {args.output}")
+
+    print(f"Concept report: {args.output}")
+    print(f"Paper summary: {args.output.parent / 'paper-summary.csv'}")
 
 
 if __name__ == "__main__":

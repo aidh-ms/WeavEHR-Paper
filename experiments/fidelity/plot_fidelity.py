@@ -22,54 +22,6 @@ METRICS = {
     "mrd_pct": "Mean relative difference (%)",
 }
 
-THRESHOLD = 1.0
-
-
-def load_metrics(root):
-    frames = []
-
-    for dataset in DATASETS:
-        path = root / dataset / "fidelity_metrics.csv"
-        df = pl.read_csv(path)
-
-        if df.height != 48:
-            raise ValueError(f"{dataset}: expected 48 concepts")
-
-        if df["concept"].n_unique() != 48:
-            raise ValueError(f"{dataset}: duplicate concepts")
-
-        if set(df["dataset"].to_list()) != {dataset}:
-            raise ValueError(f"{dataset}: unexpected dataset name")
-
-        frames.append(df)
-
-    reference = set(frames[0]["concept"].to_list())
-
-    for df in frames[1:]:
-        if set(df["concept"].to_list()) != reference:
-            raise ValueError("Concept sets differ across datasets")
-
-    df = pl.concat(frames, how="vertical_relaxed")
-
-    df = df.with_columns(
-        pl.when(pl.col("buckets_both_value") > 0)
-        .then(100.0 * pl.col("buckets_different") / pl.col("buckets_both_value"))
-        .otherwise(None)
-        .alias("value_disagreement_pct")
-    )
-
-    df = df.with_columns([pl.when(pl.col(m).is_finite()).then(pl.col(m)).otherwise(None).alias(m) for m in METRICS])
-
-    return df.with_columns(
-        pl.when(pl.any_horizontal([pl.col(m) >= THRESHOLD for m in METRICS]).fill_null(False))
-        .then(pl.lit("REVIEW"))
-        .when(pl.any_horizontal([pl.col(m).is_null() for m in METRICS]))
-        .then(pl.lit("UNDEFINED"))
-        .otherwise(pl.lit("PASS"))
-        .alias("status")
-    ).sort("dataset", "concept")
-
-
 def plot_heatmap(df, metric, output):
     concepts = sorted(df["concept"].unique().to_list())
 
@@ -181,50 +133,27 @@ def plot_heatmap(df, metric, output):
     plt.close(fig)
 
 
+def generate_plots(report, output):
+    """Generate heatmaps from an existing concept report."""
+    df = pl.read_csv(report)
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+
+    for metric in METRICS:
+        plot_heatmap(df, metric, output)
+
+
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, required=True)
+    parser = argparse.ArgumentParser(
+        description="Visualise aggregate fidelity metrics"
+    )
+    parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    df = load_metrics(args.root)
-    args.output.mkdir(parents=True, exist_ok=False)
+    generate_plots(args.report, args.output)
 
-    df.write_csv(args.output / "concept_comparison.csv")
-
-    wide = (
-        df.select("concept", "dataset", *METRICS, "status")
-        .pivot(
-            on="dataset",
-            index="concept",
-            values=[*METRICS, "status"],
-        )
-        .sort("concept")
-    )
-
-    wide.write_csv(args.output / "concept_comparison_wide.csv")
-
-    summary = (
-        df.group_by("dataset")
-        .agg(
-            pl.len().alias("concepts"),
-            *[(pl.col("status") == status).sum().alias(status.lower()) for status in ("PASS", "REVIEW", "UNDEFINED")],
-            *[
-                (pl.col(metric) < THRESHOLD).fill_null(False).sum().alias(metric + "_below_threshold")
-                for metric in METRICS
-            ],
-        )
-        .sort("dataset")
-    )
-
-    summary.write_csv(args.output / "dataset_summary.csv")
-
-    for metric in METRICS:
-        plot_heatmap(df, metric, args.output)
-
-    print(summary)
-    print(f"Generated {df.height} comparisons")
-    print(f"Output: {args.output}")
+    print(f"Figures: {args.output}")
 
 
 if __name__ == "__main__":
