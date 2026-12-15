@@ -74,7 +74,7 @@ for concept in ("aki", "aki_creatinine"):
     assert path.is_file(), f"Missing concept: {path}"
 
 
-# YAIB/ricu compatibility experiment, not native WeavEHR KDIGO.
+# Compare with YAIB/ricu, not the native WeavEHR KDIGO implementation.
 import polars as pl
 import pandas as pd
 
@@ -109,7 +109,7 @@ def benchmark_aki(src, interval):
             )
         )
 
-    # Creatinine staging on the YAIB stay-hour grid.
+    # Calculate creatinine stages on the YAIB hourly grid.
     crea = (
         adapter._load(src, "crea", interval)
         .drop_nulls("crea")
@@ -169,8 +169,8 @@ def benchmark_aki(src, interval):
             on=["stay_id", "time"],
         )
 
-    # Follow the original YAIB Python approximation:
-    # normalize where weight is available; otherwise leave
+    # Use the same approximation as YAIB Python:
+    # normalize if weight is available; otherwise leave
     # the sum unchanged.
     weight = adapter._load(src, "weight", interval)
 

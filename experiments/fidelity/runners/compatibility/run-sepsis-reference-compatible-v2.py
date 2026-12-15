@@ -1,4 +1,4 @@
-"""Sepsis reference-compatibility sensitivity experiments."""
+"""Sepsis sensitivity experiments to compare with the reference."""
 
 import argparse
 import runpy
@@ -114,9 +114,9 @@ def legacy_abx(src, interval):
         pl.col("time").first() + 72,
     )
 
-    # Deliberately reproduce the documented legacy
-    # YAIB Python approximation of ricu's unit error.
-    # NOT a clinically valid duration calculation.
+    # Reproduce the old
+    # YAIB Python approximation of the unit error in ricu.
+    # This is not a clinically valid duration calculation.
     covered = (
         pl.col("time") + pl.col("dur")
     ) * 3600
@@ -196,7 +196,7 @@ def benchmark_sepsis(src, interval):
         pl.col("time").max().alias("last_sofa"),
     )
 
-    # Only materialize hours inside the infection window.
+    # Only create buckets within the infection window.
     grid = (
         first.join(bounds, on="stay_id")
         .with_columns(

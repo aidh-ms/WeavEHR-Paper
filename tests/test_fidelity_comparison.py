@@ -1,4 +1,4 @@
-"""Tests of experiments/fidelity/compare_fidelity.py on synthetic data only (made-up stays, hours and values)."""
+"""Test the fidelity comparison with synthetic stays, hours and values."""
 
 import hashlib
 import json
@@ -16,7 +16,7 @@ Values = Mapping[str, Mapping[tuple[int, int], float | None]]
 
 
 def dyn(grid: dict[int, int], values: Values | None = None) -> pl.DataFrame:
-    """A YAIB dyn table: buckets 0..end of each stay (grid: stay -> end), all 48 variables, null unless given."""
+    """Create a YAIB dyn table with hours 0..end per stay and all 48 variables (null by default)."""
     keys = [(stay, hour) for stay, end in grid.items() for hour in range(end + 1)]
     values = values or {}
     data: dict[str, list] = {"stay_id": [s for s, _ in keys], "time": [t for _, t in keys]}
@@ -25,7 +25,7 @@ def dyn(grid: dict[int, int], values: Values | None = None) -> pl.DataFrame:
 
 
 def as_ricu(df: pl.DataFrame) -> pl.DataFrame:
-    """As YAIB's R route writes dyn.parquet: stay_id double, time a duration (arrow duration[s], read as ms)."""
+    """Use the YAIB R format: stay_id as double and time as duration (Arrow seconds, read as ms)."""
     hours = pl.duration(hours="time").cast(pl.Duration("ms")).alias("time")
     return df.with_columns(pl.col("stay_id").cast(pl.Float64), hours)
 
@@ -70,7 +70,7 @@ def test_bucket_categories_and_metrics(tmp_path):
     assert counts(hr) == (4, 4, 2, 1, 1, 1, 1)
     assert hr["presence_disagreement_pct"] == 50.0
     assert hr["mrd_pct"] == pytest.approx(100 * (0 + 1 / 90) / 2)
-    glu = row(metrics, "glu")  # three buckets without a value in either backend count in the total only
+    glu = row(metrics, "glu")  # count the three empty buckets only in the total
     assert counts(glu) == (4, 1, 1, 1, 0, 0, 0)
     assert (glu["presence_disagreement_pct"], glu["mrd_pct"]) == (0.0, 0.0)
     alb = row(metrics, "alb")  # no value at all
@@ -211,7 +211,7 @@ def test_consistency_check_detects_contradictions():
 def bad_input(tmp_path, weavehr: pl.DataFrame, match: str, ricu: pl.DataFrame | None = None):
     with pytest.raises(FidelityInputError, match=match):
         compare(tmp_path, dyn({1: 2}) if ricu is None else ricu, weavehr)
-    assert not (tmp_path / "out").exists()  # nothing is written when an input is invalid
+    assert not (tmp_path / "out").exists()  # do not write results for invalid inputs
 
 
 def test_rejects_duplicate_buckets(tmp_path):

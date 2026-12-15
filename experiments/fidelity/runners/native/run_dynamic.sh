@@ -25,7 +25,7 @@ test -d "$RAW"
 test -d "$CONFIG"
 test -x "$Y/.venv/bin/python"
 
-# Never overwrite an existing experiment.
+# Use a new directory for each run.
 mkdir "$OUT"
 
 cd "$W"

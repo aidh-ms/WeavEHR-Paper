@@ -1,4 +1,4 @@
-"""Synthetic tests for aggregate outcome fidelity."""
+"""Test the outcome fidelity metrics with synthetic data."""
 
 from datetime import timedelta
 

@@ -1,11 +1,10 @@
 # Fidelity evaluation
 
-This directory contains the code and instructions for reproducing
-the dynamic concept fidelity evaluation used in the WeavEHR preprint.
+Here we describe how to reproduce the dynamic concept fidelity
+evaluation from the WeavEHR preprint.
 
-The evaluated experiment was conducted on 10 December 2026.
-The AUMCdb ricu reference was generated on 6 December 2026
-using a corrected timestamp calculation.
+We ran the experiments on 10 December 2026. For AUMCdb we use the
+ricu reference generated on 6 December 2026 with the timestamp fix.
 
 ## Scope
 
@@ -17,31 +16,31 @@ for 48 dynamic concepts across four ICU databases:
 - HiRID
 - AmsterdamUMCdb (AUMCdb)
 
-Two additional comparisons evaluate AUMCdb 1.0.2 against
-the ricu reference and compare WeavEHR's AUMCdb 1.0.2
-and 1.5.0 outputs directly.
+For AUMCdb we also compare the WeavEHR output for dataset version
+1.0.2 against ricu, and compare the WeavEHR outputs for 1.0.2 and
+1.5.0 directly.
 
-The primary evaluation uses native WeavEHR configurations.
-Reference-compatible sensitivity experiments and historical
-outcome experiments are not part of the primary evaluation.
+For the main evaluation we use the native WeavEHR configs.
+The sensitivity experiments for ricu compatibility and the older
+outcome experiments are not part of this evaluation.
 
 ## Validation status
 
-On 15 December 2026:
+On 15 December 2026 we tested the CLI and the comparison notebook
+using the original YAIB Parquet files.
 
-- All six fidelity metrics CSV files were reproduced byte
-  for byte using the original intermediate Parquet files.
-- All input Parquet SHA-256 hashes were verified.
-- The comparison script matched the SHA-256 hash recorded
-  during the original experiment.
+- All six fidelity metrics CSV files were reproduced byte for byte.
+- We checked the SHA-256 hashes of all input Parquet files and the
+  comparison script against the original experiment.
 - All 55 fidelity and outcome comparison tests passed.
-- The dataset-level summary and heatmaps were generated.
+- Both workflows generated the paper summary and heatmaps.
+- The six CSV files from the notebook are byte-identical to the
+  CLI results. We used the locked Python environment for the notebook.
 
-The portable upstream runners have been reconstructed
-from the original experiment scripts.
-
-End-to-end reproduction from the raw clinical datasets
-using these portable runners has not yet been verified.
+The runners are based on the original experiment scripts. We checked
+the format and code syntax of the WeavEHR and ricu notebooks as well,
+but have not yet tested the new runners or these two notebooks starting
+from the clinical datasets.
 
 ## Repository structure
 
@@ -56,10 +55,11 @@ using these portable runners has not yet been verified.
 | `runners/run_preprint_comparisons.sh` | All six comparisons |
 | `configs/` | Historical AUMCdb configuration overlay |
 | `provenance/` | Software revisions, dependencies and patches |
+| `notebooks/` | Interactive reproduction workflow |
 
-Additional outcome, audit, compatibility and historical
-runners are retained for traceability. They are not required
-for the dynamic concept evaluation described here.
+We kept the scripts for the outcome experiments, audits and
+compatibility experiments. You do not need them for the dynamic
+concept evaluation.
 
 ## Dataset versions
 
@@ -71,12 +71,11 @@ for the dynamic concept evaluation described here.
 | AUMCdb | 1.5.0, AMSTEL OMOP export | Native 1.0.2 |
 | AUMCdb, additional evaluation | Native 1.0.2 | Native 1.0.2 |
 
-The exact imported MIMIC-IV release on the ricu side
-requires independent confirmation.
+We still need to confirm which MIMIC-IV dataset version was
+imported on the ricu side.
 
-Access to the clinical datasets must be obtained independently.
-No clinical data or generated intermediate datasets are
-distributed with this repository.
+You need access to the clinical datasets yourself. The repository
+does not contain clinical data or generated intermediate datasets.
 
 ## Software revisions
 
@@ -89,17 +88,17 @@ distributed with this repository.
 | ricu, AUMCdb reference | `12544152f503876064232ee285c7b506f3c9b650` |
 | Original comparison repository | `68dcf42eb9962dacc065a635fb6910b3bdc366b8` plus local changes |
 
-The original comparison script is preserved in this branch.
-Its recorded SHA-256 hash is:
+We keep the original comparison script in this branch.
+Its SHA-256 hash from the original experiment is:
 
     74a5ebe677c925907aaf521a5a7dd057217234f573ea95a2a66ba1d03c84142f
 
-The archived AUMCdb reference runner was verified against
-all 31 tracked files in the R and ricu-extensions directories
-of YAIB-cohorts revision ee3bbb0.
+We checked all 31 tracked files in the R and ricu-extensions
+directories of the saved AUMCdb reference runner against
+YAIB-cohorts revision ee3bbb0.
 
-The recovered regular ricu checkout uses revision 8ed523c
-with the data.table compatibility patch included in
+For the regular ricu reference we recovered the YAIB-cohorts
+checkout at revision 8ed523c with the data.table fix in
 `provenance/yaib-ricu-obs-time.patch`.
 
 ## Dependencies
@@ -116,12 +115,13 @@ The original comparison used Python 3.13.18 and Polars 2.2.0.
 The reproduction check used Python 3.14.6 and Polars 2.1.0
 and produced identical fidelity metrics.
 
-The comparison environment is separate from the upstream
-WeavEHR extraction environment.
+We use separate Python environments for the comparison and the
+WeavEHR extraction.
 
 ### WeavEHR and YAIB-cohorts
 
-Use separate checkouts at the revisions specified above.
+Use separate checkouts of WeavEHR and YAIB-cohorts at the commits
+listed above.
 
 The upstream repositories are:
 
@@ -134,11 +134,11 @@ The native runner expects the YAIB Python environment at
 `<YAIB>/.venv/bin/python`, with the pinned WeavEHR revision
 installed.
 
-The original Python package versions are recorded in
-`provenance/python-requirements.txt`. The machine-specific
-editable WeavEHR installation path has been removed.
+The Python package versions from the original run are in
+`provenance/python-requirements.txt`. We removed the local path
+of the editable WeavEHR installation.
 
-An environment can be prepared using Python 3.13.18:
+To set up the environment with Python 3.13.18:
 
 ```sh
 uv venv --python 3.13.18 "$YAIB/.venv"
@@ -149,12 +149,11 @@ uv pip install \
     -e "$WEAVEHR"
 ```
 
-This reconstructed installation procedure has not yet been
-validated from a clean checkout.
+We have not yet tested this setup from a clean checkout.
 
 ### R and ricu
 
-The recovered R environment uses:
+The R environment we recovered uses:
 
 - R 4.3.3
 - ricu 0.6.3
@@ -164,37 +163,65 @@ The recovered R environment uses:
 See `provenance/r-environment-observed-20261215.txt`
 for additional package versions.
 
-These versions describe the recovered environment, rather
-than a verified historical dependency lock.
+These are the versions from the recovered environment, not a
+verified lock of the original dependencies. We could not find
+the exact commit used for the regular ricu installation.
 
-The exact historical source revision of the regular ricu
-installation could not be established.
-
-For AUMCdb, install ricu from the explicitly pinned revision
-12544152 in a separate R library. This revision includes the
-AUMCdb timestamp fix.
+For AUMCdb use ricu commit 12544152 in a separate R library.
+This commit already includes the AUMCdb timestamp fix.
 
 The source is available from:
 
 https://github.com/TobiasVeronaLaser/ricu
 
-The original patch is also retained in
-`provenance/ricu-time-fix.patch`.
+The patch is also in `provenance/ricu-time-fix.patch`.
+Do not apply it again when using the commit above.
 
-Do not apply the patch again when installing the already
-patched revision.
+## Jupyter notebook workflow
+
+You can also run the experiments in Jupyter. The notebooks use the same
+runners and comparison scripts as the CLI.
+
+From the repository root:
+
+```sh
+uv sync --locked
+uv run --locked jupyter lab
+```
+
+Select the Python kernel from the paper repository's `.venv` and open
+`experiments/fidelity/notebooks/` in JupyterLab.
+
+| Notebook | Purpose |
+|---|---|
+| `01_generate_weavehr_outputs.ipynb` | Prepare configurations and generate the five native outputs |
+| `02_generate_ricu_reference.ipynb` | Generate the four ricu reference outputs |
+| `03_compare_fidelity.ipynb` | Run all six comparisons and display paper summaries and heatmaps |
+
+Set the absolute paths before running each notebook. Use the same software
+commits, dataset versions, environments and data access rules as for the CLI.
+Use the same experiment root for notebooks 01 and 02. If you already have the
+YAIB outputs, you can start directly with notebook 03.
+
+Run the extraction cells one at a time and keep the data and results outside
+the repository. If a run fails, check the logs and use a new output directory
+instead of overwriting the old one.
+
+Do not commit notebook outputs, local paths or credentials. Use local copies
+or environment variables where supported, and keep the tracked notebooks
+without execution counts or outputs. See the validation status above for
+which steps have been tested.
+
+The command-line workflow remains available below.
 
 ## 1. Prepare the WeavEHR configurations
 
-The configuration trees used for MIMIC-IV, eICU-CRD, HiRID
-and AUMCdb 1.5.0 were verified against all 1061 configuration
-files at the pinned WeavEHR revision.
+For MIMIC-IV, eICU-CRD, HiRID and AUMCdb 1.5.0 we checked all
+1061 config files against the WeavEHR commit listed above.
+No config changes are needed.
 
-No additional configuration changes are required.
-
-For native AUMCdb 1.0.2, create a separate configuration
-root by combining the pinned configuration tree with the
-129 historical configuration files provided here.
+For AUMCdb 1.0.2 copy the WeavEHR configs into a separate directory
+and add the 129 older config files from this repository.
 
 ```sh
 mkdir "$AUMC_NATIVE_CONFIG"
@@ -204,16 +231,13 @@ cp -a "$WEAVEHR/configs/." "$AUMC_NATIVE_CONFIG/"
 cp -a experiments/fidelity/configs/. "$AUMC_NATIVE_CONFIG/"
 ```
 
-The AUMCdb 1.0.2 overlay excludes the historical Sepsis-3
-mapping because its transformer arguments are incompatible
-with the evaluated WeavEHR revision.
+We left out the old Sepsis-3 mapping for AUMCdb 1.0.2 because its
+transformer arguments do not work with this WeavEHR commit.
+We do not need Sepsis-3 for the dynamic concept comparison.
 
-Sepsis-3 is not required for the dynamic concept comparison.
-
-The native AUMCdb input used in the original experiment
-was a UTF-8-normalised representation of the source data.
-Reconstructing that input preparation step from the original
-download has not been validated.
+For the original AUMCdb 1.0.2 run we used the source data converted
+to UTF-8. We have not yet tested this preparation step starting
+from the original download.
 
 ## 2. Generate native WeavEHR outputs
 
@@ -225,8 +249,8 @@ Set the following absolute paths before running:
 - `AUMC_NATIVE_CONFIG`: prepared AUMCdb configuration root
 - `RAW_*`: corresponding raw dataset directories
 
-Configure the YAIB checkout for the WeavEHR backend.
-The runner supplies the project and output paths directly.
+Set the YAIB backend to WeavEHR. The runner sets the project and
+output paths.
 
 Create the parent output directory:
 
@@ -236,7 +260,7 @@ mkdir "$RUNS"
 F=experiments/fidelity
 ```
 
-Run the five native extractions:
+Run WeavEHR for all five dataset/config combinations:
 
 ```sh
 bash "$F/runners/native/run_dynamic.sh" \
@@ -260,25 +284,20 @@ bash "$F/runners/native/run_dynamic.sh" \
     "$RAW_AUMC_102" "$AUMC_NATIVE_CONFIG" "$RUNS/aumc-1.0.2"
 ```
 
-Each run performs the WeavEHR build followed by the
-YAIB length-of-stay task.
+Each run builds the WeavEHR project and then runs the YAIB LOS task.
 
 ## 3. Generate ricu reference outputs
 
-The reference runner requires an already imported ricu
-dataset and the appropriate R package library.
-
-Use ricu's import facilities to prepare the clinical data
-according to the selected ricu configuration.
-
-The native AUMCdb reference must use the corrected ricu
-revision and its corresponding imported data.
+Before running the reference scripts, import the datasets using
+ricu with the corresponding configs and set up the R libraries.
+For AUMCdb use the ricu commit with the timestamp fix and the
+corresponding imported data.
 
 Set `R_LIBS_USER` to the appropriate library before each run.
 
-The reference runner extracts the pinned YAIB R scripts
-into a new directory and applies the regular reference
-compatibility patch where required.
+The runner copies the R scripts from the specified YAIB commit
+into a new directory and applies the compatibility patch where
+needed.
 
 ```sh
 bash "$F/runners/reference/run_dynamic.sh" \
@@ -302,8 +321,8 @@ bash "$F/runners/reference/run_dynamic.sh" \
 The runner records the selected R environment and reference
 file hash in the output directory.
 
-Before running the comparison suite, combine the three
-regular reference outputs in one directory:
+Before running the comparisons, link the three regular reference
+outputs into one directory:
 
 ```sh
 mkdir -p "$RICU_REFERENCE/los"
@@ -335,43 +354,37 @@ bash experiments/fidelity/runners/run_preprint_comparisons.sh \
 
 The output directory must not already exist.
 
-The suite produces:
+This generates:
 
 - Per-concept fidelity metrics for all six comparisons.
 - Cohort and bucket coverage reports.
-- Input and comparison-script provenance.
+- Information about the input files and comparison script.
 - The four-database paper summary.
 - Heatmaps in PDF and PNG format.
 
-The two additional AUMCdb comparisons are reported separately
-to avoid duplicate dataset identifiers in the main summary.
+We keep the two additional AUMCdb comparisons separate so AUMCdb
+only appears once in the main paper summary.
 
-In the direct AUMCdb version comparison, version 1.0.2
-occupies the comparator's reference input and version 1.5.0
-occupies its comparison input. Both inputs are WeavEHR
-outputs, despite the historical ricu/weavehr column names.
+When comparing the two AUMCdb versions, we use 1.0.2 as the
+reference and 1.5.0 as the comparison input. Both are WeavEHR
+outputs, even though the columns are still named ricu/weavehr.
 
-Existing intermediate YAIB outputs can also be supplied
-directly to the comparison suite, bypassing upstream
-extraction and reference generation.
+If the YAIB outputs already exist, you can use them directly
+without running WeavEHR and ricu again.
 
 ## 5. Comparison method
 
-The comparison operates on the hourly outputs of the YAIB
-length-of-stay task.
-
-The comparison population consists of shared `(stay_id, time)`
-keys, with hourly indices from 0 to 168.
+We compare the hourly outputs of the YAIB LOS task. We use the
+shared `(stay_id, time)` keys with hourly indices from 0 to 168.
 
 Buckets outside the shared comparison grid are reported
 separately in `coverage.csv`.
 
-The comparator accepts both historical YAIB variable names
-and native WeavEHR concept names.
-
-An explicit mapping resolves all 48 variables without
-modifying their values, missingness or time alignment.
-Name resolution does not establish clinical equivalence.
+The comparison script accepts both the old YAIB variable names
+and the WeavEHR concept names. We map the names of all 48 concepts
+without changing the values, missing values or time alignment.
+This mapping alone does not mean the concepts are clinically
+equivalent.
 
 ### Metrics
 
@@ -394,16 +407,12 @@ The numerical tolerance is:
 
 MRD excludes reference values equal to zero.
 
-A concept passes the primary fidelity criterion only when
-both presence disagreement and MRD are defined and strictly
-below 1%.
+A concept passes if both presence disagreement and MRD are
+defined and below 1%. We also calculate value disagreement,
+but it does not count towards this criterion.
 
-Value disagreement is retained as a diagnostic metric but
-is not part of the primary concordance criterion.
-
-Dataset-level presence disagreement is calculated from
-summed bucket counts, rather than averaging the individual
-concept percentages.
+For each dataset we calculate presence disagreement from the
+sum of the bucket counts, not the mean of the concept percentages.
 
 ## 6. Tests
 
@@ -424,18 +433,12 @@ Keep clinical datasets, imported ricu caches, WeavEHR
 projects, generated Parquet files, metrics, logs, figures
 and run-specific provenance outside version control.
 
-The version-controlled provenance directory contains only
-software revisions, patches and dependency information
-required for reproduction.
+Only the software commits, patches and dependency information
+needed to reproduce the experiments belong in `provenance/`.
 
 ## Historical experiments
 
-Earlier outcome, compatibility and sensitivity experiments
-are distinct from the primary dynamic concept evaluation.
-
-Their results must not be substituted for the native
-preprint results.
-
-Historical experiment instructions are retained in the
-repository history.
-
+The older outcome, compatibility and sensitivity experiments
+are separate from the main dynamic concept evaluation. Do not
+use their results instead of the native preprint results.
+The old instructions are in the Git history.

@@ -36,7 +36,7 @@ assert not (
     Path(conf["out_dir"]) / "aki" / src
 ).exists()
 
-# Isolated sensitivity experiment.
+# Separate sensitivity experiment.
 # No changes to the YAIB source files.
 adapter.OUTCOMES["aki"] = lambda src, interval: adapter._events(
     src,

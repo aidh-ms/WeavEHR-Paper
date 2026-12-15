@@ -9,7 +9,7 @@ cut2 <- grep("^# Prepare data", lines)
 
 stopifnot(length(cut1) == 1L, length(cut2) == 1L)
 
-# Execute the original reference setup and outcome.
+# Run the original ricu setup and outcome.
 invisible(eval(
     parse(text = lines[seq_len(cut1 - 1L)]),
     envir = .GlobalEnv
@@ -61,8 +61,8 @@ cat(
 
 cat("Total matched case stays:", sum(joined$positive), "\n")
 
-# Execute original observation times and exclusions,
-# but stop before loading the dynamic predictors.
+# Use the original observation times and exclusions.
+# Stop before loading the dynamic predictors.
 invisible(eval(
     parse(text = lines[cut1:(cut2 - 1L)]),
     envir = .GlobalEnv

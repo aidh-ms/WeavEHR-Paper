@@ -1,4 +1,4 @@
-"""Generate publication figures from aggregate fidelity metrics."""
+"""Generate the figures for the paper from the fidelity metrics."""
 
 import argparse
 from pathlib import Path
@@ -134,7 +134,7 @@ def plot_heatmap(df, metric, output):
 
 
 def generate_plots(report, output):
-    """Generate heatmaps from an existing concept report."""
+    """Plot heatmaps from the concept report."""
     df = pl.read_csv(report)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)

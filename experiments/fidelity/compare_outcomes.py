@@ -1,4 +1,4 @@
-"""Compare binary YAIB outcomes and export aggregate metrics only."""
+"""Compare binary YAIB outcomes and save only the aggregated metrics."""
 
 import argparse
 from pathlib import Path

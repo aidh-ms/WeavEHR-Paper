@@ -1,4 +1,4 @@
-"""YAIB-compatible AKI sensitivity experiment using WeavEHR concepts."""
+"""AKI sensitivity experiment using WeavEHR concepts to match YAIB."""
 
 import argparse
 import ast
@@ -42,7 +42,7 @@ output = Path(conf["out_dir"]) / "aki" / src
 if output.exists():
     raise FileExistsError(output)
 
-# Reuse the successful HiRID benchmark implementation.
+# Use the same implementation as for the HiRID benchmark.
 source = (Path(__file__).resolve().parents[1] / "compatibility/run-aki-hirid-benchmark.py")
 text = source.read_text()
 tree = ast.parse(text)
@@ -64,7 +64,7 @@ function = function.replace(
 start = function.index("    # HiRID records urine rate")
 end = function.index("    urine = rates", start)
 
-# Reproduce the original YAIB approximation for datasets
+# Use the original YAIB approximation for datasets
 # recording urine amounts rather than direct urine rates.
 rate_block = '''
     urine_rows = adapter._concept(

@@ -17,7 +17,7 @@ export PYTHON="${PYTHON:-python3}"
 export THRESHOLD=1
 export MPLBACKEND="${MPLBACKEND:-Agg}"
 
-# Never overwrite an existing experiment.
+# Use a new directory for each comparison run.
 mkdir "$OUT"
 
 compare() {
@@ -48,7 +48,7 @@ compare "$RUNS/aumc-1.0.2/yaib-results" \
     "$RUNS/aumc/yaib-results" \
     "$OUT/aumc-version-comparison" aumc
 
-# Main paper table: one comparison per database.
+# Only include one comparison per database in the main paper table.
 "$PYTHON" "$FIDELITY/report_fidelity.py" \
     --metrics \
         "$OUT/mimic-iv/fidelity_metrics.csv" \

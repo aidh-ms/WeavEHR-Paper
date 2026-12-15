@@ -1,4 +1,4 @@
-"""Run the YAIB length-of-stay task for a WeavEHR project."""
+"""Run the YAIB LOS task using a WeavEHR project."""
 
 import runpy
 import sys

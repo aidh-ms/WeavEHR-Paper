@@ -1,4 +1,4 @@
-"""Evaluate native outcome algorithms after range filtering."""
+"""Evaluate the native outcomes after applying the range filters."""
 
 import argparse
 import runpy

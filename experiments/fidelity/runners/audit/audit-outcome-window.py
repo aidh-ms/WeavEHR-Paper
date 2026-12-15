@@ -1,4 +1,4 @@
-"""Compare old and corrected outcome windowing without writing cohorts."""
+"""Compare the old and fixed outcome windows without saving cohorts."""
 
 import argparse
 import ast

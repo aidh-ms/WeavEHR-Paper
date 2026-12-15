@@ -1,4 +1,4 @@
-"""Generate concept reports and paper summaries from aggregate fidelity metrics."""
+"""Generate the concept reports and paper summary from the fidelity metrics."""
 
 import argparse
 import csv
@@ -49,7 +49,7 @@ def write_csv(path, rows):
 
 
 def generate_report(metrics_paths, output, threshold=1.0):
-    """Generate concept-level reports and dataset-level paper summaries."""
+    """Generate the report per concept and the paper summary per dataset."""
     rows = []
 
     for path in metrics_paths:

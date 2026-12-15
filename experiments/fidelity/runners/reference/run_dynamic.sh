@@ -31,7 +31,7 @@ esac
 test -d "$DATA"
 git -C "$YAIB" cat-file -e "$REV^{commit}"
 
-# Never overwrite an existing reference run.
+# Use a new directory for each reference run.
 mkdir "$OUT"
 mkdir "$OUT/runner"
 
