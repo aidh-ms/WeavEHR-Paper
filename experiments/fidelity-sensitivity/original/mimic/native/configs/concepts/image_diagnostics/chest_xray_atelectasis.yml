@@ -1,0 +1,5 @@
+name: chest_xray_atelectasis
+version: 1.0.0
+extension_columns:
+  table: col("table")
+  dataset: col("dataset")

@@ -1,0 +1,182 @@
+[
+  {
+    "name": "mimic-native",
+    "dataset": "mimic-iv",
+    "reference": "yaib-cohorts-reference/los/miiv/dyn.parquet",
+    "weavehr": "weavehr-paper/mimic-fidelity-20261205-142340/yaib-results/los/mimic-iv/dyn.parquet",
+    "reference_sha256": "916f70a2a1b2f4a29b0b6e00592e9adb4b49920c1f3df58055a151e8b3e1ddd1",
+    "weavehr_sha256": "9a5240178cbc795ce95513fd1e9d0cdf5b363e3d81c43906173befc71f4d8b29",
+    "original_metrics": "weavehr-paper/mimic-fidelity-20261205-142340/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 46,
+      "MRD": 48,
+      "Both": 46
+    },
+    "created_utc": "2026-12-05T14:00:30+00:00"
+  },
+  {
+    "name": "mimic-sensitivity",
+    "dataset": "mimic-iv",
+    "reference": "yaib-cohorts-reference/los/miiv/dyn.parquet",
+    "weavehr": "weavehr-paper/mimic-fidelity-20261205-142340/sensitivity-Hu3Aso/yaib-results/los/mimic-iv/dyn.parquet",
+    "reference_sha256": "916f70a2a1b2f4a29b0b6e00592e9adb4b49920c1f3df58055a151e8b3e1ddd1",
+    "weavehr_sha256": "d4a59e04365d081064d8095e65f859aa3d1783072a4586783bd56ebaf553da1a",
+    "original_metrics": "weavehr-paper/mimic-fidelity-20261205-142340/sensitivity-Hu3Aso/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 48,
+      "MRD": 48,
+      "Both": 48
+    },
+    "created_utc": "2026-12-05T16:48:56+00:00"
+  },
+  {
+    "name": "eicu-native",
+    "dataset": "eicu-crd",
+    "reference": "yaib-cohorts-reference/los/eicu/dyn.parquet",
+    "weavehr": "weavehr-paper/eicu-fidelity-20261205-180729/yaib-results/los/eicu-crd/dyn.parquet",
+    "reference_sha256": "5f704d61e20187bb7b80b9968b71ef0e2af2fb46901277c6b157e6b067f03edb",
+    "weavehr_sha256": "24e41dada9492b895ecd87742c9210051b283cee8268295d6c97636a2f9b903d",
+    "original_metrics": "weavehr-paper/eicu-fidelity-20261205-180729/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 43,
+      "MRD": 46,
+      "Both": 42
+    },
+    "created_utc": "2026-12-05T17:10:40+00:00"
+  },
+  {
+    "name": "eicu-combined",
+    "dataset": "eicu-crd",
+    "reference": "yaib-cohorts-reference/los/eicu/dyn.parquet",
+    "weavehr": "weavehr-paper/eicu-fidelity-20261205-180729/sensitivity-cOdIMc/yaib-results/los/eicu-crd/dyn.parquet",
+    "reference_sha256": "5f704d61e20187bb7b80b9968b71ef0e2af2fb46901277c6b157e6b067f03edb",
+    "weavehr_sha256": "1fa44d9c650a6db9359f8a3e1fdf021bd83eb7411ecfce2ead90df73e55d33e7",
+    "original_metrics": "weavehr-paper/eicu-fidelity-20261205-180729/sensitivity-cOdIMc/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 48,
+      "MRD": 48,
+      "Both": 48
+    },
+    "created_utc": "2026-12-06T08:00:24+00:00"
+  },
+  {
+    "name": "eicu-assignment-only",
+    "dataset": "eicu-crd",
+    "reference": "yaib-cohorts-reference/los/eicu/dyn.parquet",
+    "weavehr": "weavehr-paper/eicu-fidelity-20261205-180729/final-audit-GbnBcm/A_assignment_only/yaib-results/los/eicu-crd/dyn.parquet",
+    "reference_sha256": "5f704d61e20187bb7b80b9968b71ef0e2af2fb46901277c6b157e6b067f03edb",
+    "weavehr_sha256": "49b7d9f3b2b7a87703f73fd73d2585cf5a9a563d9d862550d08e5c1b85006696",
+    "original_metrics": "weavehr-paper/eicu-fidelity-20261205-180729/final-audit-GbnBcm/A_assignment_only/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 45,
+      "MRD": 46,
+      "Both": 44
+    },
+    "created_utc": "2026-12-06T09:37:48+00:00"
+  },
+  {
+    "name": "eicu-rules-only",
+    "dataset": "eicu-crd",
+    "reference": "yaib-cohorts-reference/los/eicu/dyn.parquet",
+    "weavehr": "weavehr-paper/eicu-fidelity-20261205-180729/final-audit-GbnBcm/B_rules_only/yaib-results/los/eicu-crd/dyn.parquet",
+    "reference_sha256": "5f704d61e20187bb7b80b9968b71ef0e2af2fb46901277c6b157e6b067f03edb",
+    "weavehr_sha256": "ba0099126359f527ae6b463fddced067034059ad73cff407378e48b4245b7c91",
+    "original_metrics": "weavehr-paper/eicu-fidelity-20261205-180729/final-audit-GbnBcm/B_rules_only/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 48,
+      "MRD": 48,
+      "Both": 48
+    },
+    "created_utc": "2026-12-06T09:38:01+00:00"
+  },
+  {
+    "name": "eicu-calcium-factor",
+    "dataset": "eicu-crd",
+    "reference": "yaib-cohorts-reference/los/eicu/dyn.parquet",
+    "weavehr": "weavehr-paper/eicu-fidelity-20261205-180729/calcium-factor-sbhOpw/yaib-results/los/eicu-crd/dyn.parquet",
+    "reference_sha256": "5f704d61e20187bb7b80b9968b71ef0e2af2fb46901277c6b157e6b067f03edb",
+    "weavehr_sha256": "93b3e7686fb6a4d150f24731188d67bf80c6ce0dbe8e6a691b49e7ef921545be",
+    "original_metrics": "weavehr-paper/eicu-fidelity-20261205-180729/calcium-factor-sbhOpw/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 43,
+      "MRD": 46,
+      "Both": 42
+    },
+    "created_utc": "2026-12-06T09:55:44+00:00"
+  },
+  {
+    "name": "aumc-native-1.0.2",
+    "dataset": "aumc",
+    "reference": "weavehr-paper/aumc-fix51-fresh-20261206-123612/yaib-ricu/los/aumc/dyn.parquet",
+    "weavehr": "weavehr-paper/aumc-same-version-20261206-121113/yaib-results/los/aumc/dyn.parquet",
+    "reference_sha256": "2348d23b0ae3ae9beac31509f4b8f6c3bf5495a637a64c625837edc654398d66",
+    "weavehr_sha256": "4e6bb7c4ebba9c2ca5f24267bdda1726bb0f37b8d39976fcd611bc704d1c35fa",
+    "original_metrics": "weavehr-paper/aumc-fix51-fresh-20261206-123612/same-version/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 31,
+      "MRD": 44,
+      "Both": 30
+    },
+    "created_utc": "2026-12-06T11:48:50+00:00"
+  },
+  {
+    "name": "aumc-native-1.5.0",
+    "dataset": "aumc",
+    "reference": "weavehr-paper/aumc-fix51-fresh-20261206-123612/yaib-ricu/los/aumc/dyn.parquet",
+    "weavehr": "weavehr-paper/aumc-main-fidelity-20261206-111656/yaib-results/los/aumc/dyn.parquet",
+    "reference_sha256": "2348d23b0ae3ae9beac31509f4b8f6c3bf5495a637a64c625837edc654398d66",
+    "weavehr_sha256": "9b1ffb50edd9c7a70c6c29f6f26384256feecf25759b87fe239112864044095c",
+    "original_metrics": "weavehr-paper/aumc-fix51-fresh-20261206-123612/cross-version/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 31,
+      "MRD": 44,
+      "Both": 30
+    },
+    "created_utc": "2026-12-06T11:48:48+00:00"
+  },
+  {
+    "name": "aumc-rules",
+    "dataset": "aumc",
+    "reference": "weavehr-paper/aumc-fix51-fresh-20261206-123612/yaib-ricu/los/aumc/dyn.parquet",
+    "weavehr": "weavehr-paper/aumc-fix51-fresh-20261206-123612/sensitivity-rules-mggJwY/yaib-results/los/aumc/dyn.parquet",
+    "reference_sha256": "2348d23b0ae3ae9beac31509f4b8f6c3bf5495a637a64c625837edc654398d66",
+    "weavehr_sha256": "efe5afb436f06f80a395003413276564048c23d840bb4ea0f9354644a009ebaa",
+    "original_metrics": "weavehr-paper/aumc-fix51-fresh-20261206-123612/sensitivity-rules-mggJwY/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 43,
+      "MRD": 48,
+      "Both": 43
+    },
+    "created_utc": "2026-12-06T12:00:21+00:00"
+  },
+  {
+    "name": "aumc-admission-v2",
+    "dataset": "aumc",
+    "reference": "weavehr-paper/aumc-fix51-fresh-20261206-123612/yaib-ricu/los/aumc/dyn.parquet",
+    "weavehr": "weavehr-paper/aumc-fix51-fresh-20261206-123612/sensitivity-admission-v2-MEV9XP/yaib-results/los/aumc/dyn.parquet",
+    "reference_sha256": "2348d23b0ae3ae9beac31509f4b8f6c3bf5495a637a64c625837edc654398d66",
+    "weavehr_sha256": "efe5afb436f06f80a395003413276564048c23d840bb4ea0f9354644a009ebaa",
+    "original_metrics": "weavehr-paper/aumc-fix51-fresh-20261206-123612/sensitivity-admission-v2-MEV9XP/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 43,
+      "MRD": 48,
+      "Both": 43
+    },
+    "created_utc": "2026-12-06T12:14:17+00:00"
+  },
+  {
+    "name": "aumc-admission-v3",
+    "dataset": "aumc",
+    "reference": "weavehr-paper/aumc-fix51-fresh-20261206-123612/yaib-ricu/los/aumc/dyn.parquet",
+    "weavehr": "weavehr-paper/aumc-fix51-fresh-20261206-123612/sensitivity-admission-v3-38fLfk/yaib-results/los/aumc/dyn.parquet",
+    "reference_sha256": "2348d23b0ae3ae9beac31509f4b8f6c3bf5495a637a64c625837edc654398d66",
+    "weavehr_sha256": "b3a899d1a2a1aab7c53fb919eb8d96bdbaa19ca8af026f5847ede63c5fa93c91",
+    "original_metrics": "weavehr-paper/aumc-fix51-fresh-20261206-123612/sensitivity-admission-v3-38fLfk/metrics/fidelity_metrics.csv",
+    "expected": {
+      "Presence": 46,
+      "MRD": 48,
+      "Both": 46
+    },
+    "created_utc": "2026-12-06T12:20:51+00:00"
+  }
+]

@@ -1,0 +1,15 @@
+diff --git a/configs/concepts/chemistry/bilirubin_direct.yml b/configs/concepts/chemistry/bilirubin_direct.yml
+index 59a094a1..e8a0318a 100644
+--- a/configs/concepts/chemistry/bilirubin_direct.yml
++++ b/configs/concepts/chemistry/bilirubin_direct.yml
+@@ -1,6 +1,10 @@
+ name: bilirubin_direct
+ version: 1.0.0
+ unit: mg/dL
++# Bounds based on ricu's concept dictionary.
++limits:
++  min: 0
++  max: 50
+ extension_columns:
+   dataset: col("dataset")
+   table: col("table")

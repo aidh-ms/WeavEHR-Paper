@@ -1,0 +1,123 @@
+# SICdb v1.0.6 (PhysioNet) -- cases (one row per ICU admission).
+#
+# Paths are relative to the dataset root configured in the extraction step.
+# SICdb is fully de-identified: only the admission *year* is known and all times
+# are integer second-offsets. The MEDS subject is the PATIENT (PatientID); a
+# patient's stays are placed on one timeline anchored at the patient's FIRST
+# admission year (the OffsetAfterFirstAdmission == 0 row, or the earliest case if
+# none is at 0), with the per-case OffsetAfterFirstAdmission spacing subsequent stays.
+path: cases.csv.gz
+
+columns:
+  # subject_id and extensions
+  - name: PatientID
+    type: int64
+  - name: CaseID
+    type: int64
+  # db fields - times
+  - name: AdmissionYear
+    type: int64
+  - name: OffsetAfterFirstAdmission
+    type: int64
+  - name: OffsetOfDeath
+    type: int64
+  # db fields - values
+  - name: Sex
+    type: int64
+  - name: AgeOnAdmission
+    type: int64
+  - name: HeightOnAdmission
+    type: float32
+  - name: WeightOnAdmission
+    type: float32
+
+join:
+  # Self-join to fetch each patient's anchor case (one row per patient).
+  - name: cases
+    path: cases.csv.gz
+    columns:
+      - name: PatientID
+        type: int64
+      - name: AdmissionYear
+        type: int64
+      - name: OffsetAfterFirstAdmission
+        type: int64
+    callbacks:
+      - col(AdmissionYear, output=first_admission_year)
+      - col(OffsetAfterFirstAdmission, output=anchor_offset)
+    filters:
+      # One anchor per patient: the case at offset 0, or the earliest case if none is at 0.
+      - first_distinct(PatientID, order_by=[OffsetAfterFirstAdmission])
+    both_on:
+      - PatientID
+
+post_join_callbacks:
+  # Anchor the patient timeline at Jan 1 of the anchor case's admission year, then
+  # shift this case's admission by its offset relative to the anchor case.
+  - to_datetime(first_admission_year, 1, 1, "00:00:00", output=year_base)
+  - add_offset(year_base, OffsetAfterFirstAdmission - anchor_offset, offset_unit="seconds", output=admission_base)
+  # Time of death: OffsetOfDeath is seconds from this case's admission (null if alive).
+  - add_offset(admission_base, OffsetOfDeath, offset_unit="seconds", output=death_time)
+  # Harmonise sex codes (ricu apply_map 735 -> Male, 736 -> Female).
+  - replace(Sex == 735, "Male", "Unknown", output=sex_label)
+  - replace(Sex == 736, "Female", sex_label, output=sex_label)
+  # No recorded date of birth -> derive from age at admission.
+  - add_offset(admission_base, AgeOnAdmission * -365.25, offset_unit="days", output=birth_timestamp)
+
+event_defaults:
+  subject_id: col(PatientID)
+  time: col(admission_base)
+  extension:
+    case_id: col(CaseID)
+
+events:
+  - name: SEX
+    columns:
+      code:
+        - const(sex)
+      text_value: col(sex_label)
+
+  - name: AGE
+    columns:
+      code:
+        - const(age)
+      numeric_value: col(AgeOnAdmission)
+
+  - name: HEIGHT
+    columns:
+      code:
+        - const(height)
+      numeric_value: col(HeightOnAdmission)
+
+  - name: WEIGHT
+    columns:
+      code:
+        - const(weight)
+      numeric_value: col(WeightOnAdmission)
+
+  - name: ICU_ADMISSION
+    columns:
+      code:
+        - const(admission)
+
+  - name: MEDS_BIRTH
+    columns:
+      code:
+        - const("MEDS_BIRTH")
+      time: col(birth_timestamp)
+    filters:
+      - drop_na(time)
+      # One birth per patient; keep the row with the earliest birth timestamp.
+      - first_distinct(subject_id, order_by=[time])
+
+  - name: MEDS_DEATH
+    columns:
+      code:
+        - const("MEDS_DEATH")
+      time: col(death_time)
+      extension:
+        available_time: col(death_time)
+    filters:
+      - drop_na(time)
+      # One death per patient, even if several of their cases record it.
+      - first_distinct(subject_id, order_by=[time, case_id])
