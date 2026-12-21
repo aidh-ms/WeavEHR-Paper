@@ -12,6 +12,10 @@ copy under /output/work/omop as well, and the conversion is its own timed step.
 
 The magic concepts (build_magic_concepts) are not run: they set up the paths of
 all seven reprodICU datasets and fail unless every one of them is present.
+
+The notes (build_notes) are not run either: eICU has no notes, and the MIMIC-IV
+notes come from the separate MIMIC-IV-Note dataset, which is not part of the
+benchmark input.
 """
 
 import gzip
@@ -97,6 +101,8 @@ with timed("procedures"):
     build.build_procedures(**kwargs)
 with timed("medications"):
     build.build_medications(**kwargs)
+with timed("microbiology"):
+    build.build_microbiology(**kwargs)
 with timed("timeseries"):
     build.build_timeseries(**kwargs, timeseries=None, winsorize=False, impute=False, resample=None)
 with timed("patient_information_availability"):

@@ -79,6 +79,9 @@ Its conversion to Parquet is timed as the step `omop_vocabulary`. Without
 reprodICU runs the steps of its `build_all()`. Its magic concepts
 (`build_magic_concepts`) are not run: they set up the paths of all seven
 reprodICU datasets and fail unless every one of them is present.
+Its notes (`build_notes`) are not run either: eICU has no notes, and the
+MIMIC-IV notes come from the separate MIMIC-IV-Note dataset, which is not part
+of the benchmark input.
 
 All tools write Parquet. ricu loads each concept at 1-minute resolution
 (`interval = mins(1L)`, closest to WeavEHR's raw events) and writes one long
